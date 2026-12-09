@@ -58,7 +58,7 @@ def count_above(sales, threshold):
 def main():
     
     try :
-        sales = load_sales("sales.csv")
+        sales = load_sales("../data/sales.csv")
     
     except FileNotFoundError : 
         print("The specified file does not exist")

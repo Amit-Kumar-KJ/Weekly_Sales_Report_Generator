@@ -1,0 +1,72 @@
+import pandas as pd
+
+def load_transactions(filepath):
+    df = pd.read_csv(filepath) #Reads csv values and converts missing values to NaN
+    if df.isna().any().any():  #df.isna() converts the dataframe to boolean table, .any() check if any row is true , next .any() checks if any of the cummulated columns are true
+        raise ValueError("Some Empty values are there in csv")
+    return df
+
+def total_revenue(df):
+    total = (df["quantity"]*df["unit_price"]).sum()
+    return total
+
+def total_units(df):
+    units = df["quantity"].sum()
+    return units
+
+def revenue_by_product(df):
+    df["revenue"] = df["quantity"] * df["unit_price"]
+    byProduct = df.groupby(df["product"])["revenue"].sum()   #[["revenue"]] returns a dataframe, while ["revenue"] returns a series. We are returning a series here
+    return byProduct
+
+def revenue_by_day(df):
+    byDate= (df["quantity"] * df["unit_price"]).groupby(df["date"]).sum()
+    return byDate
+
+def best_product(df):
+    byProduct = revenue_by_product(df)
+    best =  byProduct.idxmax()
+    return best
+
+def export_report(report_text:str, byProduct:pd.Series, byDate:pd.Series) -> None:
+    with open("../reports/weekly_report.txt", "w") as file : #exporting summary in txt file
+        file.write(report_text)
+    #we have byproduct and bydate in series. We w
+    byProduct.to_csv("../reports/revenue_by_product.csv")
+    byDate.rename("revenue").to_csv("../reports/revenue_by_date.csv")
+
+
+
+
+def main() : 
+    try: 
+        df = load_transactions("../data/transections.csv")
+    except FileNotFoundError: 
+        print("Specified file does not exist")
+        return 
+    except ValueError as error: 
+        print(f"ValueError: {error}")
+        return
+
+
+    total = total_revenue(df)
+    units = total_units(df)
+    byProducts = revenue_by_product(df)
+    byDate = revenue_by_day(df)
+    best = best_product(df)
+    report_text = (
+        f"===============WEEKLY SALES REPORT==================\n"
+        f"total revenue        : {total}\n"
+        f"total units          : {units}\n"
+        f"revenue by products  :\n{byProducts.to_string()}\n"
+        f"revenue by date      :\n{byDate.to_string()}\n"
+        f"best product         : {best}\n"
+        f"===================================================="
+    )
+    
+    
+    print(report_text)
+    export_report(report_text, byProducts, byDate)
+
+if __name__ == "__main__": 
+    main()
