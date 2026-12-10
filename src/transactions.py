@@ -2,8 +2,20 @@ import pandas as pd
 
 def load_transactions(filepath):
     df = pd.read_csv(filepath) #Reads csv values and converts missing values to NaN
+    if df.empty: 
+        raise ValueError("CSV contains no transactions")
+
+    required = {"date", "product", "quantity", "unit_price"}   #directory of required values in csv columns
+    if not required.issubset(df.columns):  
+        raise ValueError(f"Missing columns : {required- set(df.columns)}")
+    
     if df.isna().any().any():  #df.isna() converts the dataframe to boolean table, .any() check if any row is true , next .any() checks if any of the cummulated columns are true
         raise ValueError("Some Empty values are there in csv")
+
+
+## we use isna() before using to_numeric as to_numeric passes NaN values as zero hence we will have wrong output
+    df["quantity"] = pd.to_numeric(df["quantity"], errors = "raise")
+    df["unit_price"] = pd.to_numeric(df["unit_price"], errors="raise")
     return df
 
 def total_revenue(df):
