@@ -1,7 +1,8 @@
 import sqlite3
 from pathlib import Path
 import pandas as pd 
-from transactions import load_transactions
+from .transactions import load_transactions  #relative import for api, remove . to run python code
+from fastapi import FastAPI
 
 file_dir = Path(__file__).resolve()
 base_dir = file_dir.parent.parent
@@ -19,34 +20,35 @@ def create_database(database_path):
             date TEXT NOT NULL,
             product TEXT NOT NULL,
             quantity INTEGER NOT NULL,
-            unit_price REAL NOT NULL,
-            UNIQUE(date, product)
+            unit_price REAL NOT NULL
             )
-    """)
+    """) ##we removed the unique(date, product) contstrain as it excluded multiple orders on the same day
     conn.commit()
     conn.close()
 
 def fill_database(database_path): 
-    # conn = sqlite3.connect(database_path)
-    # df = load_transactions(data_dir/"transactions.csv")
-    # df.to_sql(name="transactions", con = conn, if_exists="append", index=False)
-    # conn.commit()
-    # conn.close()     #This  will crash now as unique(date,product) while creating table will raise error  if duplicate
+    conn = sqlite3.connect(database_path)
+    df = load_transactions(data_dir/"transactions.csv")
+    cur = conn.cursor()
+
+    ##deleting previous data and then importing ## 
+    cur.execute("DELETE FROM transactions")
+    df.to_sql(name="transactions", con = conn, if_exists="append", index=False)
+    conn.commit()
+    conn.close()     
     
 
-    ####PROCESSING DataFrame into python unnamed tuples stream ###########
+    # ####PROCESSING DataFrame into python unnamed tuples stream ###########
+    # ###not usefull now as it exludes multiple orders on the same day ###
+    # df = load_transactions(data_dir/"transactions.csv")
+    # rows = df[["date", "product", "quantity", "unit_price"]].itertuples(index=False, name=None)
 
-    df = load_transactions(data_dir/"transactions.csv")
-    rows = df[["date", "product", "quantity", "unit_price"]].itertuples(index=False, name=None)
-
-    ####inserting values with executemany() into database #########
-    with sqlite3.connect(database_path) as conn : 
-        query = """
-                INSERT OR IGNORE INTO transactions (date, product, quantity, unit_price) VALUES (?, ?, ?, ?)
-        """
-        conn.executemany(query,rows) 
-
-
+    # ####inserting values with executemany() into database #########
+    # with sqlite3.connect(database_path) as conn : 
+    #     query = """
+    #             INSERT OR IGNORE INTO transactions (date, product, quantity, unit_price) VALUES (?, ?, ?, ?)
+    #     """
+    #     conn.executemany(query,rows) 
 
 def read_database(database_path) : 
     conn = sqlite3.connect(database_path)
@@ -109,12 +111,46 @@ def highest_revenue_day(database_path):
     return day
 
 
+## API SERVER ##
+app = FastAPI()
 
+@app.get("/health")
+def health_check():
+    return {"status" : "running"}
+
+@app.get("/summary")
+def summary(): 
+    total_revenue = calculate_revenue(database_path)
+    units = calculate_units_sold(database_path)
+    count = count_transactions(database_path)
+    high_in_df = highest_revenue_product(database_path)
+    high_in_dict = high_in_df.to_dict(orient="records")[0]
+    day_in_df = highest_revenue_day(database_path)
+    day_in_dict = day_in_df.to_dict(orient="records")[0]
+    return {
+            "total_revenue": total_revenue,
+            "total_units": units,
+            "transaction_count": count,
+            "best_product": high_in_dict["product"],
+            "best_day" : day_in_dict["date"]
+        }
+
+@app.get("/products")
+def products(): 
+    product_in_df = revenue_by_product(database_path)
+    product_in_dict = product_in_df.to_dict(orient="records")
+    return product_in_dict
+
+@app.get("/daily")
+def daily(): 
+    daily_in_df = revenue_by_date(database_path)
+    daily_in_dict = daily_in_df.to_dict(orient="records")
+    return daily_in_dict
 
 
 def main(): 
-    create_database(database_path)
-    fill_database(database_path)
+    # create_database(database_path)
+    # fill_database(database_path)
     df = read_database(database_path)
     # count = count_transactions(database_path)
     # revenue = calculate_revenue(database_path)
