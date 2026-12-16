@@ -1,1 +1,61 @@
-This is a sales report generator project
+# Weekly sales report generator 
+This is an AI based sales report generator the takes input in csv format and return the properly formated analysis report 
+
+## Feature 
+- Validates required columns and numeric field values on csv ingestion 
+- Aggregates  total and per-product revenue using pandas 
+- Includes automated unit tests for valid inputs and malformed data 
+
+## Project Structure
+```text
+project_root/
+├── database/
+│   ├── __init__.py
+│   └── transactions.py      # CSV loading, validation, and revenue logic
+├── unit_tests/
+│   ├── __init__.py
+│   └── test_transactions.py # Pytest suite
+├── requirements.txt
+└── README.md
+```
+## Installation
+1. Clone the repository and enter the project folder:
+   ```bash
+   git clone <https://github.com/Amit-Kumar-KJ/Weekly_Sales_Report_Generator>
+   cd project_root
+   ```
+2. Create and activate a virtual environment:
+   ```bash
+   python -m venv venv
+   # Windows (PowerShell):
+   venv\Scripts\Activate.ps1
+   # macOS / Linux:
+   source venv/bin/activate
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+## Usage
+Input CSV files must include the columns `product`, `quantity`, and `unit_price`.
+
+```python
+from database.transactions import load_transactions, revenue_by_product
+
+df = load_transactions("data/sales.csv")
+summary = revenue_by_product(df)
+print(summary)
+```
+
+## Running Tests
+Execute the test suite from the project root:
+```bash
+python -m pytest
+```
+## Starting the API server 
+Execute from root folder 
+```bash 
+venv\Scripts\python.exe -m uvicorn src.api:app --reload  
+```
+Go to http://127.0.0.1:8000/docs to check the API endpoints 

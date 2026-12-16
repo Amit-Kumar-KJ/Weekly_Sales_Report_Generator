@@ -12,7 +12,6 @@ def load_transactions(filepath):
     if df.isna().any().any():  #df.isna() converts the dataframe to boolean table, .any() check if any row is true , next .any() checks if any of the cummulated columns are true
         raise ValueError("Some Empty values are there in csv")
 
-
 ## we use isna() before using to_numeric as to_numeric passes NaN values as zero hence we will have wrong output
     df["quantity"] = pd.to_numeric(df["quantity"], errors = "raise")
     df["unit_price"] = pd.to_numeric(df["unit_price"], errors="raise")

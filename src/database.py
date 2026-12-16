@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
 import pandas as pd 
+from contextlib import closing
 from .transactions import load_transactions  #relative import for api, remove . to run python code
 from fastapi import FastAPI
 
@@ -8,6 +9,7 @@ file_dir = Path(__file__).resolve()
 base_dir = file_dir.parent.parent
 data_dir = base_dir/"data"
 src_dir = base_dir/"src"
+csv_path = data_dir/"transactions.csv"
 database_path = data_dir/"transactions.db"
 
 def create_database(database_path): 
@@ -26,29 +28,40 @@ def create_database(database_path):
     conn.commit()
     conn.close()
 
-def fill_database(database_path): 
-    conn = sqlite3.connect(database_path)
-    df = load_transactions(data_dir/"transactions.csv")
-    cur = conn.cursor()
-
+def fill_database(database_path, csv_path): 
+    
+    ## This approach is bad as if any error occurs there is no roll back 
+    
+    # conn = sqlite3.connect(database_path)
+    # df = load_transactions(data_dir/"transactions.csv")
+    # cur = conn.cursor()
     ##deleting previous data and then importing ## 
-    cur.execute("DELETE FROM transactions")
-    df.to_sql(name="transactions", con = conn, if_exists="append", index=False)
-    conn.commit()
-    conn.close()     
+    # cur.execute("DELETE FROM transactions")
+    # df.to_sql(name="transactions", con = conn, if_exists="append", index=False)
+    # conn.commit()
+    # conn.close()     
     
 
-    # ####PROCESSING DataFrame into python unnamed tuples stream ###########
-    # ###not usefull now as it exludes multiple orders on the same day ###
-    # df = load_transactions(data_dir/"transactions.csv")
-    # rows = df[["date", "product", "quantity", "unit_price"]].itertuples(index=False, name=None)
+    ####PROCESSING DataFrame into python unnamed tuples stream ###########
+    df = load_transactions(csv_path)
+    rows = df[["date", "product", "quantity", "unit_price"]].itertuples(index=False, name=None)
 
-    # ####inserting values with executemany() into database #########
-    # with sqlite3.connect(database_path) as conn : 
+    ####inserting values with executemany() into database #########
+
+    # with sqlite3.connect(database_path) as conn : #This approach does not close the conn automatically, Handle only commit automatically
     #     query = """
     #             INSERT OR IGNORE INTO transactions (date, product, quantity, unit_price) VALUES (?, ?, ?, ?)
     #     """
     #     conn.executemany(query,rows) 
+
+    with closing(sqlite3.connect(database_path)) as conn: #handle closing along with commit 
+        with conn: 
+            conn.execute("DELETE FROM transactions")
+            conn.executemany('''
+                INSERT INTO transactions
+                (date, product, quantity, unit_price)
+                VALUES (?, ?, ?, ?)
+            ''', rows)
 
 def read_database(database_path) : 
     conn = sqlite3.connect(database_path)
@@ -111,41 +124,6 @@ def highest_revenue_day(database_path):
     return day
 
 
-## API SERVER ##
-app = FastAPI()
-
-@app.get("/health")
-def health_check():
-    return {"status" : "running"}
-
-@app.get("/summary")
-def summary(): 
-    total_revenue = calculate_revenue(database_path)
-    units = calculate_units_sold(database_path)
-    count = count_transactions(database_path)
-    high_in_df = highest_revenue_product(database_path)
-    high_in_dict = high_in_df.to_dict(orient="records")[0]
-    day_in_df = highest_revenue_day(database_path)
-    day_in_dict = day_in_df.to_dict(orient="records")[0]
-    return {
-            "total_revenue": total_revenue,
-            "total_units": units,
-            "transaction_count": count,
-            "best_product": high_in_dict["product"],
-            "best_day" : day_in_dict["date"]
-        }
-
-@app.get("/products")
-def products(): 
-    product_in_df = revenue_by_product(database_path)
-    product_in_dict = product_in_df.to_dict(orient="records")
-    return product_in_dict
-
-@app.get("/daily")
-def daily(): 
-    daily_in_df = revenue_by_date(database_path)
-    daily_in_dict = daily_in_df.to_dict(orient="records")
-    return daily_in_dict
 
 
 def main(): 
