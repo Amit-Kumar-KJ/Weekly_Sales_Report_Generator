@@ -13,32 +13,37 @@ script_path = Path(__file__).resolve()
 BASE_DIR = script_path.parent.parent
 csv_path = BASE_DIR/"data"/"transactions.csv"
 
-def test_total_revenue(): 
+@pytest.fixture
+def sample_df():
+    return pd.DataFrame({
+        "date": ["2026-12-01", "2026-12-01"],
+        "product": ["Keyboard", "Mouse"],
+        "quantity": [3, 5],
+        "unit_price": [1200, 600]
+    })
+
+def test_total_revenue(sample_df): 
     #Arrange
-    df = load_transactions(csv_path)
-    total = total_revenue(df)
+    total = total_revenue(sample_df)
     
     #Assert
-    assert total == 110600
+    assert total == 6600
 
-def test_total_units(): 
+def test_total_units(sample_df): 
     #Arrange
-    df = load_transactions(csv_path)
-    units = total_units(df)
+    units = total_units(sample_df)
 
     #Assert 
-    assert units == 61
+    assert units == 8
 
-def test_revenue_by_product(): 
+def test_revenue_by_product(sample_df): 
     #Arrange 
-    df = load_transactions(csv_path)
-    byProduct_in_series = revenue_by_product(df)
+    byProduct_in_series = revenue_by_product(sample_df)
     
     #Act
     expected_series = pd.Series({
-        "Keyboard" : 21600, 
-        "Monitor" : 68000, 
-        "Mouse" : 21000
+        "Keyboard" : 3600,  
+        "Mouse" : 3000
     } 
     , name = "revenue" )
     expected_series.index.name = "product"
@@ -46,11 +51,10 @@ def test_revenue_by_product():
     #Assert
     pd.testing.assert_series_equal(byProduct_in_series, expected_series, check_dtype=False)
 
-def test_best_product(): 
-    df = load_transactions(csv_path)
-    best = best_product(df)
+def test_best_product(sample_df): 
+    best = best_product(sample_df)
     #Assert 
-    assert best == "Monitor"
+    assert best == "Keyboard"
 
 def test_missing_column_in_csv(tmp_path): 
     # Arrange
