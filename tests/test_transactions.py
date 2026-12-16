@@ -52,16 +52,30 @@ def test_best_product():
     #Assert 
     assert best == "Monitor"
 
-def test_missing_column_in_csv(): 
-    #Arrange & Act
-    #our function already raises value error in case of missing column
-    required = {"date", "product", "quantity", "unit_price"}
+def test_missing_column_in_csv(tmp_path): 
+    # Arrange
+    csv_file = tmp_path / "missing_column.csv"
 
-    
-    #Assert 
-    with pytest.raises(ValueError, match="Missing columns : {'unit_price'}"): 
-        load_transactions(csv_path)
+    csv_file.write_text(
+        "date,product,quantity\n"
+        "2026-12-01,Keyboard,3\n",
+        encoding="utf-8"
+    )
 
-def test_invalid_numerical_value_in_csv(): 
-    with pytest.raises(ValueError): #we can wrap the load_transactions in try and except block then raise custom message
-        load_transactions(csv_path)
+    # Act and Assert
+    with pytest.raises(ValueError, match="unit_price"):
+        load_transactions(csv_file)
+
+def test_invalid_numerical_value_in_csv(tmp_path): 
+    # Arrange
+    csv_file = tmp_path / "missing_column.csv"
+
+    csv_file.write_text(
+        "date,product,quantity\n"
+        "2026-12-01,Keyboard,3\n",
+        encoding="utf-8"
+    )
+
+    # Act and Assert
+    with pytest.raises(ValueError, match="unit_price"):
+        load_transactions(csv_file)

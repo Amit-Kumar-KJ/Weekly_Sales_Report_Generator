@@ -1,5 +1,5 @@
 # Weekly sales report generator 
-This is an AI based sales report generator the takes input in csv format and return the properly formated analysis report 
+This is an Automated sales report generator, it takes input in csv format and return the properly formated analysis report 
 
 ## Feature 
 - Validates required columns and numeric field values on csv ingestion 
@@ -30,7 +30,7 @@ project_root/
 1. Clone the repository and enter the project folder:
    ```bash
    git clone <https://github.com/Amit-Kumar-KJ/Weekly_Sales_Report_Generator>
-   cd project_root
+   cd Weekly_Sales_Report_Generator
    ```
 2. Create and activate a virtual environment:
    ```bash
@@ -46,12 +46,12 @@ project_root/
    ```
 
 ## Usage
-Input CSV files must include the columns `product`, `quantity`, and `unit_price`.
+Input CSV files must include the columns `date`, `product`, `quantity`, and `unit_price`.
 
 ```python
-from database.transactions import load_transactions, revenue_by_product
+from src.transactions import load_transactions, revenue_by_product
 
-df = load_transactions("data/sales.csv")
+df = load_transactions("data/transactions.csv")
 summary = revenue_by_product(df)
 print(summary)
 ```
