@@ -19,10 +19,10 @@ project_root/
 |   ├── api.py
 |   ├── database.py    # CSV to SQL using sqliet3 
 |   ├── sales.py
-|   ├── transactions.py   # CSV loading, validation, and revenue logic
+|   └── transactions.py   # CSV loading, validation, and revenue logic
 ├──tests/
 |   ├── test_api.py
-|   ├──test_transactions.py
+|   └──test_transactions.py
 ├── requirements.txt
 └── README.md
 ```
