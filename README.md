@@ -9,12 +9,20 @@ This is an AI based sales report generator the takes input in csv format and ret
 ## Project Structure
 ```text
 project_root/
-├── database/
-│   ├── __init__.py
-│   └── transactions.py      # CSV loading, validation, and revenue logic
-├── unit_tests/
-│   ├── __init__.py
-│   └── test_transactions.py # Pytest suite
+├── data/
+│   ├── sales.csv
+│   └── transactions.csv      
+├── reports/
+|
+├── src/
+|   ├── __init.py
+|   ├── api.py
+|   ├── database.py    # CSV to SQL using sqliet3 
+|   ├── sales.py
+|   ├── transactions.py   # CSV loading, validation, and revenue logic
+├──tests/
+|   ├── test_api.py
+|   ├──test_transactions.py
 ├── requirements.txt
 └── README.md
 ```
