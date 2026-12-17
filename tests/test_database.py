@@ -1,0 +1,61 @@
+import pytest
+from src.transactions import load_transactions
+import pandas as pd 
+from src.database import (
+    create_database,
+    fill_database,
+    read_database, 
+    calculate_revenue,
+    calculate_units_sold,
+    count_transactions, 
+    highest_revenue_product
+)
+SAMPLE_CSV = '''
+        date,product,quantity,unit_price
+        2026-12-17,Keyboard,2,1000
+        2026-12-17,Keyboard,3,1000
+        2026-12-17,Mouse,4,500
+    '''
+
+@pytest.fixture
+def file_paths(tmp_path): 
+    csv_file = tmp_path/"sales.csv"
+    csv_file.write_text(SAMPLE_CSV.strip(), encoding = "utf-8")
+    test_db = tmp_path/"sales.db"
+    create_database(test_db)
+    fill_database(test_db, csv_file) #filling database once
+    return csv_file, test_db
+
+def test_multiple_same_day_order(file_paths): 
+    csv_file , test_db = file_paths
+    
+    df = read_database(test_db)
+    expected = pd.read_csv(csv_file, dtype={"unit_price": "float64"})
+    pd.testing.assert_frame_equal(df.drop(columns=["id"]), expected)
+
+def test_import_same_csv_twice(file_paths): 
+    csv_file , test_db = file_paths
+    #already imported once in fixture
+    fill_database(test_db, csv_file) #importing twice
+    df = read_database(test_db)
+    expected = pd.read_csv(csv_file, dtype={"unit_price": "float64"})
+    pd.testing.assert_frame_equal(df.drop(columns=["id"]), expected)
+
+def test_total_revenue(file_paths): 
+    csv_file , test_db = file_paths
+    count = calculate_revenue(test_db)
+    expected = float(7000)
+    assert count == expected
+
+def test_total_units(file_paths):
+    csv_file , test_db = file_paths
+    units = calculate_units_sold(test_db)
+    expected = 9
+    assert units == expected
+
+def test_best_product(file_paths): 
+    csv_file , test_db = file_paths
+    high = highest_revenue_product(test_db) #returns dataframe with product and total_revenue
+    best_product = high["product"][0]
+    expected = "Keyboard"
+    assert best_product == expected

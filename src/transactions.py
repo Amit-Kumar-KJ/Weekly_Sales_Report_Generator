@@ -2,8 +2,8 @@ import pandas as pd
 
 def load_transactions(filepath):
     df = pd.read_csv(filepath) #Reads csv values and converts missing values to NaN
-    if df.empty: 
-        raise ValueError("CSV contains no transactions")
+    # if df.empty: 
+    #     raise ValueError("CSV contains no transactions")
 
     required = {"date", "product", "quantity", "unit_price"}   #directory of required values in csv columns
     if not required.issubset(df.columns):  

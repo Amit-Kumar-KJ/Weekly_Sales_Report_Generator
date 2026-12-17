@@ -1,5 +1,6 @@
 import sqlite3
 import pytest
+import pandas as pd 
 from src import api  #needed for monkeypatch
 from fastapi.testclient import TestClient
 from src.api import app
@@ -50,6 +51,25 @@ def client(tmp_path, monkeypatch) :
 
     app.dependency_overrides.clear()  #clear the fake dependencies after pytest ends
 
+
+@pytest.fixture
+def empty_client(tmp_path, monkeypatch): 
+    csv_file = tmp_path / "empty_sales.csv"
+    EMPTY_CSV = """date,product,quantity,unit_price"""
+    csv_file.write_text(EMPTY_CSV.strip(), encoding = "utf-8") #writes the csv file with heading only 
+    empty_db = tmp_path / "empty_sales.db"
+
+    #adding headers to database 
+    df = pd.read_csv(csv_file)
+    create_database(empty_db)
+    fill_database(empty_db, csv_file)
+    #Temporarily redirect the API to test_db 
+    monkeypatch.setattr(api, "database_path", str(empty_db)) #monkeypatch needs the string for path, it cant handle path objects
+
+    with TestClient(app) as test_client: #we yield the test_client for pytest to work
+        yield test_client 
+
+    app.dependency_overrides.clear()  #clear the fake dependencies after pytest ends
 
 
 #start the test_function and now use fake database 
@@ -124,3 +144,13 @@ def test_daily(client):
         "revenue": 17000
     }
     ]
+
+def test_empty_database(empty_client):
+    response = empty_client.get("/summary")
+    assert response.status_code == 200 
+    data = response.json()
+    assert data["total_revenue"] == 0
+    assert data["total_units"] == 0
+    assert data["transaction_count"] == 0
+    assert data["best_product"] == None
+    assert data["best_day"] == None

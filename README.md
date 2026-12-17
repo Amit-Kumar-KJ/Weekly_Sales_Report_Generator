@@ -22,6 +22,7 @@ project_root/
 |   └── transactions.py   # CSV loading, validation, and revenue logic
 ├──tests/
 |   ├── test_api.py
+|   ├── test_database.py
 |   └──test_transactions.py
 ├── requirements.txt
 └── README.md
@@ -45,16 +46,21 @@ project_root/
    pip install -r requirements.txt
    ```
 
-## Usage
-Input CSV files must include the columns `date`, `product`, `quantity`, and `unit_price`.
-
+## Simple steps to get started 
+1. Input CSV files must include the columns `date`, `product`, `quantity`, and `unit_price`.
+2. Rename you csv file as transactions.csv and paste it in `data/` 
+3. To setup the database, go to src/databse.py and uncomment `create_database(databse_path)` and `fill_database(database_path)`
+4. From the root directory (i.e. Weekly_Sales_Report_Generator) run : 
 ```python
-from src.transactions import load_transactions, revenue_by_product
-
-df = load_transactions("data/transactions.csv")
-summary = revenue_by_product(df)
-print(summary)
+python -m src.datbase
 ```
+5. Start the FastAPI endpoint using the following command from root directory : 
+```python
+venv\Scripts\python.exe -m uvicorn src.api:app --reload  
+```
+6. Open web-browser and paste http://127.0.0.1:8000/docs in the url bar 
+7. Try the desired endpoint and press execute 
+
 
 ## Running Tests
 Execute the test suite from the project root:

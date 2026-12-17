@@ -2,7 +2,7 @@ import sqlite3
 from pathlib import Path
 import pandas as pd 
 from contextlib import closing
-from .transactions import load_transactions  #relative import for api, remove . to run python code
+from src.transactions import load_transactions  #relative import for api, remove . to run python code
 from fastapi import FastAPI
 
 file_dir = Path(__file__).resolve()
@@ -71,21 +71,21 @@ def read_database(database_path) :
 
 def count_transactions(database_path):
     conn = sqlite3.connect(database_path)
-    query= "SELECT COUNT(*) FROM transactions"
+    query= "SELECT COALESCE(COUNT(*), 0) FROM transactions"
     count = conn.execute(query).fetchone()[0] #fetches one line from the query and returns a tuple. We add [0] to access the int value inside Tuple
     conn.close()
     return count
 
 def calculate_revenue(database_path) :
     conn = sqlite3.connect(database_path)
-    query= "SELECT SUM(quantity*unit_price) as revenue FROM transactions"
+    query= "SELECT COALESCE(SUM(quantity*unit_price), 0) as revenue FROM transactions"
     count = conn.execute(query).fetchone()[0] 
     conn.close()
     return count
 
 def calculate_units_sold(database_path): 
     with sqlite3.connect(database_path) as conn : 
-        query = "SELECT SUM(quantity) FROM transactions"
+        query = "SELECT COALESCE(SUM(quantity), 0) FROM transactions"
         units = conn.execute(query).fetchone()[0]
     return units
 
