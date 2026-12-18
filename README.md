@@ -30,7 +30,7 @@ project_root/
 ## Installation
 1. Clone the repository and enter the project folder:
    ```bash
-   git clone <https://github.com/Amit-Kumar-KJ/Weekly_Sales_Report_Generator>
+   git clone https://github.com/Amit-Kumar-KJ/Weekly_Sales_Report_Generator
    cd Weekly_Sales_Report_Generator
    ```
 2. Create and activate a virtual environment:
@@ -49,10 +49,10 @@ project_root/
 ## Simple steps to get started 
 1. Input CSV files must include the columns `date`, `product`, `quantity`, and `unit_price`.
 2. Rename you csv file as transactions.csv and paste it in `data/` 
-3. To setup the database, go to src/databse.py and uncomment `create_database(databse_path)` and `fill_database(database_path)`
+3. To setup the database, go to src/database.py and uncomment `create_database(database_path)` and `fill_database(database_path)`
 4. From the root directory (i.e. Weekly_Sales_Report_Generator) run : 
 ```python
-python -m src.datbase
+python -m src.database
 ```
 5. Start the FastAPI endpoint using the following command from root directory : 
 ```python

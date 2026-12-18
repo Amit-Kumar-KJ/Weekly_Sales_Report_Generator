@@ -1,6 +1,7 @@
 import pytest
 from src.transactions import load_transactions
 import pandas as pd 
+from textwrap import dedent
 from src.database import (
     create_database,
     fill_database,
@@ -10,17 +11,16 @@ from src.database import (
     count_transactions, 
     highest_revenue_product
 )
-SAMPLE_CSV = '''
-        date,product,quantity,unit_price
-        2026-12-17,Keyboard,2,1000
-        2026-12-17,Keyboard,3,1000
-        2026-12-17,Mouse,4,500
-    '''
+SAMPLE_CSV = '''date,product,quantity,unit_price
+2026-12-17,Keyboard,2,1000
+2026-12-17,Keyboard,3,1000
+2026-12-17,Mouse,4,500
+'''
 
 @pytest.fixture
 def file_paths(tmp_path): 
     csv_file = tmp_path/"sales.csv"
-    csv_file.write_text(SAMPLE_CSV.strip(), encoding = "utf-8")
+    csv_file.write_text(dedent(SAMPLE_CSV).strip(), encoding = "utf-8")  #first we dedent the text (removes common whitespace/tabs in all rows) then we  strip trailing and preceeding whitespaces
     test_db = tmp_path/"sales.db"
     create_database(test_db)
     fill_database(test_db, csv_file) #filling database once

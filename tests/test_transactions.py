@@ -75,11 +75,11 @@ def test_invalid_numerical_value_in_csv(tmp_path):
     csv_file = tmp_path / "missing_column.csv"
 
     csv_file.write_text(
-        "date,product,quantity\n"
-        "2026-12-01,Keyboard,3\n",
+        "date,product,quantity,unit_price\n"
+        "2026-12-01,Keyboard,abc,1200\n",
         encoding="utf-8"
     )
 
     # Act and Assert
-    with pytest.raises(ValueError, match="unit_price"):
+    with pytest.raises(ValueError):
         load_transactions(csv_file)
