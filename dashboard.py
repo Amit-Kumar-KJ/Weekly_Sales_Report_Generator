@@ -15,12 +15,25 @@ st.text("December 18, 2026. Sample Data")
 st.divider(gap="xxsmall")
 
 def response(end_point_str: str):
-    response = requests.get(
-        f"{BASE_URL}{end_point_str}",
-        timeout=5
-    )
-    response.raise_for_status()
-    return response.json()
+    try: 
+        response = requests.get(
+            f"{BASE_URL}{end_point_str}",
+            timeout=5
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.ConnectionError: 
+        st.error("Could not connect to the backend server. Make sure the API is running.")
+    except requests.exceptions.Timeout: 
+        st.error("The backend took too long to respond. Please try again.")
+    except requests.exceptions.HTTPError: 
+        st.error(f"Backend returned an error (HTTP {e.response.status_code}).")
+    except requests.exceptions.RequestException:
+        st.error("Something went wrong while contacting the backend.")
+
+    if st.button("Retry"):
+        st.rerun()
+    st.stop()
 
 summary = response("/summary")
 
