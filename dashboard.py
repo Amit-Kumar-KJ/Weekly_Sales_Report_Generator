@@ -26,7 +26,7 @@ def response(end_point_str: str):
         st.error("Could not connect to the backend server. Make sure the API is running.")
     except requests.exceptions.Timeout: 
         st.error("The backend took too long to respond. Please try again.")
-    except requests.exceptions.HTTPError: 
+    except requests.exceptions.HTTPError as e: 
         st.error(f"Backend returned an error (HTTP {e.response.status_code}).")
     except requests.exceptions.RequestException:
         st.error("Something went wrong while contacting the backend.")
