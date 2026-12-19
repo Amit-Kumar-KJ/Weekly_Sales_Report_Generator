@@ -128,7 +128,7 @@ def highest_revenue_day(database_path):
 
 def main(): 
     # create_database(database_path)
-    # fill_database(database_path)
+    # fill_database(database_path, csv_path)
     df = read_database(database_path)
     # count = count_transactions(database_path)
     # revenue = calculate_revenue(database_path)

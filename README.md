@@ -49,18 +49,21 @@ project_root/
 ## Simple steps to get started 
 1. Input CSV files must include the columns `date`, `product`, `quantity`, and `unit_price`.
 2. Rename you csv file as transactions.csv and paste it in `data/` 
-3. To setup the database, go to src/database.py and uncomment `create_database(database_path)` and `fill_database(database_path)`
-4. From the root directory (i.e. Weekly_Sales_Report_Generator) run : 
+3. Run the below command to set up database
 ```python
-python -m src.database
+python -c "from src.database import create_database, fill_database, database_path, csv_path; create_database(database_path); fill_database(database_path, csv_path)"
 ```
-5. Start the FastAPI endpoint using the following command from root directory : 
+
+4. Start the FastAPI endpoint using the following command from root directory : 
 ```python
 venv\Scripts\python.exe -m uvicorn src.api:app --reload  
 ```
-6. Open web-browser and paste http://127.0.0.1:8000/docs in the url bar 
-7. Try the desired endpoint and press execute 
-
+5. Open web-browser and paste http://127.0.0.1:8000/docs in the url bar to test endpoints
+6. While keeping the previous terminal open, Create OR open another terminal run following command for streamlit dashboard with all the metrics for data. (Run from root directory)
+```python
+python -m streamlit run dashboard.py 
+```
+This should open a new page in your default web-browser 
 
 ## Running Tests
 Execute the test suite from the project root:

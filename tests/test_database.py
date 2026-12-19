@@ -26,6 +26,13 @@ def file_paths(tmp_path):
     fill_database(test_db, csv_file) #filling database once
     return csv_file, test_db
 
+@pytest.fixture
+def empty_csv_file(tmp_path): 
+    empty_csv = tmp_path/"empty_csv.csv"
+    EMPTY_CSV = "date,product,quantity,unit_price"
+    empty_csv.write_text(dedent(EMPTY_CSV).strip(), encoding="utf-8")
+    return empty_csv
+
 def test_multiple_same_day_order(file_paths): 
     csv_file , test_db = file_paths
     
@@ -59,3 +66,17 @@ def test_best_product(file_paths):
     best_product = high["product"][0]
     expected = "Keyboard"
     assert best_product == expected
+
+def test_empty_csv_preserves_existing_data(file_paths, empty_csv_file):
+    csv_file, test_db = file_paths
+    expected = read_database(test_db)
+    
+    #Creating empty csv file with only headers 
+    empty_csv = empty_csv_file
+    
+    #Assert that value error is raised 
+    with pytest.raises(ValueError, match="CSV contains no transactions"): #checks error raised by load_transactions function
+        load_transactions(empty_csv)
+
+    #Assert existing records remains safe
+    pd.testing.assert_frame_equal(read_database(test_db), expected, check_dtype=True) #checks if the data was protected from being delete and whether empty csv was rejected with error

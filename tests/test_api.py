@@ -39,8 +39,8 @@ def client(tmp_path, monkeypatch) :
     test_db = tmp_path / "test_sales.db"
 
     #filling (populating) the DB with our earlier functions 
-    df = load_transactions(csv_file)
     create_database(test_db)
+    df = load_transactions(csv_file)
     fill_database(test_db, csv_file)
 
     #Temporarily redirect the API to test_db 
@@ -62,7 +62,7 @@ def empty_client(tmp_path, monkeypatch):
     #adding headers to database 
     df = pd.read_csv(csv_file)
     create_database(empty_db)
-    fill_database(empty_db, csv_file)
+    # fill_database(empty_db, csv_file) #Dont pass it of value error will be raised
     #Temporarily redirect the API to test_db 
     monkeypatch.setattr(api, "database_path", str(empty_db)) #monkeypatch needs the string for path, it cant handle path objects
 

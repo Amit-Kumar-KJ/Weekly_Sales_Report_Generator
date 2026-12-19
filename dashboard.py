@@ -8,10 +8,12 @@ def format_month_day(date_str: str) -> str:
     dt = date.fromisoformat(date_str)
     return f"{dt.strftime('%B')} {dt.day}"
 
+default_date = format_month_day(str(date.today()))
+
 BASE_URL = "http://127.0.0.1:8000"
 
 st.title("Weekly Sales Dashboard", icon=":material/monitoring:")
-st.text("December 18, 2026. Sample Data")
+st.text(f"{default_date}, {date.today().year}. Sample Data")
 st.divider(gap="xxsmall")
 
 def response(end_point_str: str):
@@ -37,6 +39,13 @@ def response(end_point_str: str):
 
 summary = response("/summary")
 
+if summary['best_product'] == None and summary['best_day'] == None :
+    st.error("Specified Csv is empty, retry after filling data")
+    if st.button("Retry"): 
+        st.rerun()
+    st.stop()
+
+
 revenue, units = st.columns(2)
 with revenue:
     st.metric(
@@ -47,7 +56,7 @@ with revenue:
 with units: 
     st.metric(
         "Units Sold",
-        f"₹{summary['total_units']}", 
+        f"{summary['total_units']}", 
         border=True
         )
 
@@ -55,7 +64,7 @@ count, product = st.columns(2)
 with count: 
     st.metric(
         "Transactions count",
-        f"₹{summary['transaction_count']}",
+        f"{summary['transaction_count']}",
         border=True
         )
 with product: 
@@ -66,6 +75,7 @@ with product:
     )
 
 raw_date = summary['best_day']
+
 st.text(f"Best Sales Day: {format_month_day(raw_date)}")
 st.divider(gap="xxsmall")
 
