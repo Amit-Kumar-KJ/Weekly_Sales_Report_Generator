@@ -76,7 +76,24 @@ def test_empty_csv_preserves_existing_data(file_paths, empty_csv_file):
     
     #Assert that value error is raised 
     with pytest.raises(ValueError, match="CSV contains no transactions"): #checks error raised by load_transactions function
-        load_transactions(empty_csv)
+        fill_database(test_db, empty_csv)
 
     #Assert existing records remains safe
     pd.testing.assert_frame_equal(read_database(test_db), expected, check_dtype=True) #checks if the data was protected from being delete and whether empty csv was rejected with error
+
+def test_invalid_date_preserves_existing_data(file_paths):
+    #Arrange
+    csv_file, test_db = file_paths
+    data_with_wrong_dates = '''date,product,quantity,unit_price
+    2026-12-19,Monitor,4,500
+    2026-02-30,Monitor,5,600
+    2026-13-01,Monitor,6,700'''
+    invalid_date_csv = csv_file.write_text(dedent(data_with_wrong_dates).strip(), encoding= "utf-8")  
+    expected = read_database(test_db)
+
+    #Act
+    with pytest.raises(ValueError):
+        fill_database(test_db, csv_file)
+    #Assert 
+    pd.testing.assert_frame_equal(read_database(test_db), expected)
+    

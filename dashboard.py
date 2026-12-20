@@ -12,10 +12,6 @@ default_date = format_month_day(str(date.today()))
 
 BASE_URL = "http://127.0.0.1:8000"
 
-st.title("Weekly Sales Dashboard", icon=":material/monitoring:")
-st.text(f"{default_date}, {date.today().year}. Sample Data")
-st.divider(gap="xxsmall")
-
 def response(end_point_str: str):
     try: 
         response = requests.get(
@@ -38,12 +34,32 @@ def response(end_point_str: str):
     st.stop()
 
 summary = response("/summary")
-
 if summary['best_product'] == None and summary['best_day'] == None :
     st.error("Specified Csv is empty, retry after filling data")
     if st.button("Retry"): 
         st.rerun()
     st.stop()
+
+revenue_by_date = response("/daily")
+revenue_by_product = response("/products")
+df = pd.DataFrame(revenue_by_date)
+df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
+
+st.title("Weekly Sales Dashboard", icon=":material/monitoring:")
+st.text(f"{default_date}, {date.today().year}. Sample Data")
+#Calculating inclusive duration
+start_date = df["date"].min()
+end_date = df["date"].max()
+reporting_days = (end_date - start_date).days + 1
+st.subheader(f'Reporting period: {start_date.strftime("%B %d")} - {end_date.strftime("%d")}, {start_date.strftime("%Y")}')
+st.text(f"Reporting duration: {reporting_days} days")
+if reporting_days > 7:
+    st.error("Inclusive Duration more than 7 days")
+
+st.divider(gap="xxsmall")
+
+
+
 
 
 revenue, units = st.columns(2)
@@ -79,15 +95,12 @@ raw_date = summary['best_day']
 st.text(f"Best Sales Day: {format_month_day(raw_date)}")
 st.divider(gap="xxsmall")
 
-revenue_by_product = response("/products")
+
 st.header("Revenue By Product")
 st.bar_chart(revenue_by_product, x="product", y="revenue", x_label="Products", y_label="Revenue (₹)")
 
-revenue_by_date = response("/daily")
-st.header("Daily Revenue Trend")
-df = pd.DataFrame(revenue_by_date)
-df["date"] = pd.to_datetime(df["date"])
 
+st.header("Daily Revenue Trend") #df was declared at top
 st.line_chart(
     df,
     x="date",

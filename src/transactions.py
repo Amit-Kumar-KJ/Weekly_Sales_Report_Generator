@@ -15,6 +15,10 @@ def load_transactions(filepath):
 ## we use isna() before using to_numeric as to_numeric passes NaN values as zero hence we will have wrong output
     df["quantity"] = pd.to_numeric(df["quantity"], errors = "raise")
     df["unit_price"] = pd.to_numeric(df["unit_price"], errors="raise")
+
+    #Convert date to standard format 
+    df["date"] = pd.to_datetime(df["date"], errors="raise").dt.strftime("%Y-%m-%d")
+    
     return df
 
 def total_revenue(df):
@@ -51,7 +55,7 @@ def export_report(report_text:str, byProduct:pd.Series, byDate:pd.Series) -> Non
 
 def main() : 
     try: 
-        df = load_transactions("../data/transections.csv")
+        df = load_transactions("data/transactions.csv")
     except FileNotFoundError: 
         print("Specified file does not exist")
         return 
@@ -77,7 +81,7 @@ def main() :
     
     
     print(report_text)
-    export_report(report_text, byProducts, byDate)
+    # export_report(report_text, byProducts, byDate)
 
 if __name__ == "__main__": 
     main()
