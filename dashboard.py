@@ -51,7 +51,16 @@ st.text(f"{default_date}, {date.today().year}. Sample Data")
 start_date = df["date"].min()
 end_date = df["date"].max()
 reporting_days = (end_date - start_date).days + 1
-st.subheader(f'Reporting period: {start_date.strftime("%B %d")} - {end_date.strftime("%d")}, {start_date.strftime("%Y")}')
+
+if start_date == end_date: 
+    st.subheader(f'Reporting period: {start_date.strftime("%B %d, %Y")}')
+elif start_date.month == end_date.month and start_date.year == end_date.year :  
+    st.subheader(f'Reporting period: {start_date.strftime("%B %d")} - {end_date.strftime("%d")}, {start_date.strftime("%Y")}')
+elif start_date.year == end_date.year:
+    st.subheader(f'Reporting period: {start_date.strftime("%B %d")} - {end_date.strftime("%B %d")}, {start_date.strftime("%Y")}')
+else :
+    st.subheader(f'Reporting period: {start_date.strftime("%B %d, %Y")} - {end_date.strftime("%B %d, %Y")}')
+
 st.text(f"Reporting duration: {reporting_days} days")
 if reporting_days > 7:
     st.error("Inclusive Duration more than 7 days")

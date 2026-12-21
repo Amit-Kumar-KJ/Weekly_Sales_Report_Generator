@@ -5,6 +5,7 @@ This is an Automated sales report generator, it takes input in csv format and re
 - Validates required columns and numeric field values on csv ingestion 
 - Aggregates  total and per-product revenue using pandas 
 - Includes automated unit tests for valid inputs and malformed data 
+- Includes Streamlit dashboard with dynamic date as per csv input. 
 
 ## Project Structure
 ```text
@@ -64,6 +65,7 @@ venv\Scripts\python.exe -m uvicorn src.api:app --reload
 python -m streamlit run dashboard.py 
 ```
 This should open a new page in your default web-browser 
+7. Streamlit dashboard has metrics displayed via /summary /products & /daily endpoints. It also includes dynamics dates for reports beings shown. 
 
 ## Running Tests
 Execute the test suite from the project root:

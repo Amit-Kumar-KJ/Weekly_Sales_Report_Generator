@@ -84,16 +84,62 @@ def test_empty_csv_preserves_existing_data(file_paths, empty_csv_file):
 def test_invalid_date_preserves_existing_data(file_paths):
     #Arrange
     csv_file, test_db = file_paths
-    data_with_wrong_dates = '''date,product,quantity,unit_price
-    2026-12-19,Monitor,4,500
-    2026-02-30,Monitor,5,600
-    2026-13-01,Monitor,6,700'''
-    invalid_date_csv = csv_file.write_text(dedent(data_with_wrong_dates).strip(), encoding= "utf-8")  
+    data_with_wrong_dates = '''
+        date,product,quantity,unit_price
+        2026-12-19,Monitor,4,500
+        2026-02-30,Monitor,5,600
+        2026-13-01,Monitor,6,700
+    '''
+    csv_file.write_text(dedent(data_with_wrong_dates).strip(), encoding= "utf-8")  
     expected = read_database(test_db)
 
     #Act
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError):  #makes sure that value error is raised to time format mismatch
         fill_database(test_db, csv_file)
     #Assert 
     pd.testing.assert_frame_equal(read_database(test_db), expected)
-    
+
+def test_numeric_date_preserves_existing_data(file_paths):
+    csv_file, test_db = file_paths
+    data_with_wrong_dates = '''
+        date,product,quantity,unit_price
+        20261219,Monitor,5,600
+    '''
+    csv_file.write_text(dedent(data_with_wrong_dates).strip(), encoding= "utf-8")  
+    expected = read_database(test_db)
+
+    #Act
+    with pytest.raises(ValueError, match="All dates must use strict YYYY-MM-DD format."): #makes sure that value error is raised to time format mismatch
+        fill_database(test_db, csv_file)
+    #Assert 
+    pd.testing.assert_frame_equal(read_database(test_db), expected)
+
+def test_ambiguous_date_preserves_existing_data(file_paths): 
+    csv_file, test_db = file_paths
+    data_with_wrong_dates = '''
+        date,product,quantity,unit_price
+        01/12/2026,Monitor,5,600
+    '''
+    csv_file.write_text(dedent(data_with_wrong_dates).strip(), encoding= "utf-8")  
+    expected = read_database(test_db)
+
+    #Act
+    with pytest.raises(ValueError, match="All dates must use strict YYYY-MM-DD format."): #makes sure that value error is raised to time format mismatch
+        fill_database(test_db, csv_file)
+    #Assert 
+    pd.testing.assert_frame_equal(read_database(test_db), expected)
+
+def test_valid_leap_year_date(file_paths): 
+    csv_file, test_db = file_paths
+    data_with_wrong_dates = '''
+        date,product,quantity,unit_price
+        2026-02-30,Monitor,5,600
+    '''
+    csv_file.write_text(dedent(data_with_wrong_dates).strip(), encoding= "utf-8")  
+    expected = read_database(test_db)
+
+    #Act
+    with pytest.raises(ValueError, match="day is out of range for month"): #makes sure that value error is raised to time format mismatch
+        fill_database(test_db, csv_file)
+    #Assert 
+    pd.testing.assert_frame_equal(read_database(test_db), expected)

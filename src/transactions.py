@@ -1,7 +1,15 @@
 import pandas as pd
 
+ISO_DATE_PATTERN = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
+
+def validate_date(df: pd.DataFrame) -> None: 
+    if not df["date"].str.fullmatch(ISO_DATE_PATTERN).all():
+        raise ValueError("All dates must use strict YYYY-MM-DD format.")
+    pd.to_datetime(df["date"], format="%Y-%m-%d", errors="raise")
+
+    
 def load_transactions(filepath):
-    df = pd.read_csv(filepath) #Reads csv values and converts missing values to NaN
+    df = pd.read_csv(filepath, dtype={"date": str}) #Reads csv values and converts date to string type during import itself
     if df.empty: 
         raise ValueError("CSV contains no transactions")
 
@@ -14,11 +22,11 @@ def load_transactions(filepath):
 
 ## we use isna() before using to_numeric as to_numeric passes NaN values as zero hence we will have wrong output
     df["quantity"] = pd.to_numeric(df["quantity"], errors = "raise")
-    df["unit_price"] = pd.to_numeric(df["unit_price"], errors="raise")
+    df["unit_price"] = pd.to_numeric(df["unit_price"], errors="raise") 
+    #Convert date to standard format ##NOT USING THIS,  INSTEAD using a full match on input data itself
+    # df["date"] = pd.to_datetime(df["date"],format="%Y-%m-%d" ,errors="raise").dt.strftime("%Y-%m-%d")
+    validate_date(df)
 
-    #Convert date to standard format 
-    df["date"] = pd.to_datetime(df["date"], errors="raise").dt.strftime("%Y-%m-%d")
-    
     return df
 
 def total_revenue(df):
