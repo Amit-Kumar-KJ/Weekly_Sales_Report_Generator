@@ -6,6 +6,8 @@ This is an Automated sales report generator, it takes input in csv format and re
 - Aggregates  total and per-product revenue using pandas 
 - Includes automated unit tests for valid inputs and malformed data 
 - Includes Streamlit dashboard with dynamic date as per csv input. 
+- Has a Date verification functions, checks for YYYY-MM-DD format strictly. Raises error for all other format 
+- Can 
 
 ## Project Structure
 ```text

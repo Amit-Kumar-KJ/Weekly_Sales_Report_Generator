@@ -1,6 +1,7 @@
 import pandas as pd 
 import streamlit as st 
 import requests 
+from src.transactions import load_transactions, total_revenue
 from datetime import date
 
 
@@ -9,6 +10,35 @@ def format_month_day(date_str: str) -> str:
     return f"{dt.strftime('%B')} {dt.day}"
 
 default_date = format_month_day(str(date.today()))
+
+st.title("Weekly Sales Dashboard", icon=":material/monitoring:")
+st.text(f"Report Generation Date: {default_date}, {date.today().year}")
+
+uploaded_file = st.file_uploader("Upload your Sales data")
+st.caption("CSV Files • YYYY-MM-DD dates")
+if uploaded_file is not None:
+    try : 
+        dtfram = load_transactions(uploaded_file)
+        st.markdown(f":material/table_chart: **{uploaded_file.name}**")
+        st.caption("File Validation Successful")
+        st.divider(gap="xxsmall")
+        st.subheader("Uploaded Data Preview")
+        trxn, rev = st.columns(2)
+        with trxn: 
+            st.metric("Transactions", len(dtfram))
+        with rev: 
+            st.metric("Total revenue", total_revenue(dtfram))
+        st.warning(":material/info: Preview only. Your saved report has not been modified.")
+        st.divider(gap="xxsmall")
+    except ValueError: 
+        st.markdown(f":material/table_chart: **{uploaded_file.name}**")
+        st.warning("File Validation Unsuccessful. Retry with correct file")
+        if st.button("Retry"): 
+                st.rerun()
+        st.stop()
+
+
+
 
 BASE_URL = "http://127.0.0.1:8000"
 
@@ -45,8 +75,7 @@ revenue_by_product = response("/products")
 df = pd.DataFrame(revenue_by_date)
 df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
 
-st.title("Weekly Sales Dashboard", icon=":material/monitoring:")
-st.text(f"{default_date}, {date.today().year}. Sample Data")
+
 #Calculating inclusive duration
 start_date = df["date"].min()
 end_date = df["date"].max()
@@ -61,12 +90,15 @@ elif start_date.year == end_date.year:
 else :
     st.subheader(f'Reporting period: {start_date.strftime("%B %d, %Y")} - {end_date.strftime("%B %d, %Y")}')
 
-st.text(f"Reporting duration: {reporting_days} days")
+if reporting_days == 1:
+    st.text(f"Reporting duration: {reporting_days} day")
+else:
+    st.text(f"Reporting duration: {reporting_days} days")
+
 if reporting_days > 7:
-    st.error("Inclusive Duration more than 7 days")
+    st.warning("Inclusive Duration more than 7 days")
 
 st.divider(gap="xxsmall")
-
 
 
 

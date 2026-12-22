@@ -79,9 +79,9 @@ def count_transactions(database_path):
 def calculate_revenue(database_path) :
     conn = sqlite3.connect(database_path)
     query= "SELECT COALESCE(SUM(quantity*unit_price), 0) as revenue FROM transactions"
-    count = conn.execute(query).fetchone()[0] 
+    revenue = conn.execute(query).fetchone()[0] 
     conn.close()
-    return count
+    return revenue
 
 def calculate_units_sold(database_path): 
     with sqlite3.connect(database_path) as conn : 

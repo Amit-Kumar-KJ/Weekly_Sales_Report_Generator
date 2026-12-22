@@ -129,7 +129,7 @@ def test_ambiguous_date_preserves_existing_data(file_paths):
     #Assert 
     pd.testing.assert_frame_equal(read_database(test_db), expected)
 
-def test_valid_leap_year_date(file_paths): 
+def test_impossible_date_preserves_existing_data(file_paths): 
     csv_file, test_db = file_paths
     data_with_wrong_dates = '''
         date,product,quantity,unit_price
@@ -143,3 +143,14 @@ def test_valid_leap_year_date(file_paths):
         fill_database(test_db, csv_file)
     #Assert 
     pd.testing.assert_frame_equal(read_database(test_db), expected)
+
+def test_valid_leap_year_adds_to_database(file_paths): 
+    csv_file, test_db = file_paths
+    data = '''
+        date,product,quantity,unit_price
+        2028-02-29,Test Product,5,600
+    '''
+    csv_file.write_text(dedent(data).strip(), encoding= "utf-8")  
+    fill_database(test_db, csv_file)
+    revenue = calculate_revenue(test_db)
+    assert revenue == 3000
