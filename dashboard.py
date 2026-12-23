@@ -14,7 +14,7 @@ default_date = format_month_day(str(date.today()))
 st.title("Weekly Sales Dashboard", icon=":material/monitoring:")
 st.text(f"Report Generation Date: {default_date}, {date.today().year}")
 
-uploaded_file = st.file_uploader("Upload your Sales data")
+uploaded_file = st.file_uploader("Upload your Sales data", type=".csv")
 st.caption("CSV Files • YYYY-MM-DD dates")
 if uploaded_file is not None:
     try : 
@@ -22,20 +22,20 @@ if uploaded_file is not None:
         st.markdown(f":material/table_chart: **{uploaded_file.name}**")
         st.caption("File Validation Successful")
         st.divider(gap="xxsmall")
-        st.subheader("Uploaded Data Preview")
+        st.header("Uploaded Csv Preview")
         trxn, rev = st.columns(2)
         with trxn: 
             st.metric("Transactions", len(dtfram))
         with rev: 
             st.metric("Total revenue", total_revenue(dtfram))
-        st.warning(":material/info: Preview only. Your saved report has not been modified.")
+        st.table(dtfram.head(5))
+        st.warning(":material/info: Preview only. Your saved report has not yet been modified.")
         st.divider(gap="xxsmall")
-    except ValueError: 
+    except ValueError as error: 
         st.markdown(f":material/table_chart: **{uploaded_file.name}**")
-        st.warning("File Validation Unsuccessful. Retry with correct file")
+        st.warning(f"File Validation Unsuccessful. Error: {error}")
         if st.button("Retry"): 
                 st.rerun()
-        st.stop()
 
 
 
@@ -81,6 +81,7 @@ start_date = df["date"].min()
 end_date = df["date"].max()
 reporting_days = (end_date - start_date).days + 1
 
+st.header("Existing Saved Report")
 if start_date == end_date: 
     st.subheader(f'Reporting period: {start_date.strftime("%B %d, %Y")}')
 elif start_date.month == end_date.month and start_date.year == end_date.year :  
@@ -137,11 +138,11 @@ st.text(f"Best Sales Day: {format_month_day(raw_date)}")
 st.divider(gap="xxsmall")
 
 
-st.header("Revenue By Product")
+st.subheader("Revenue By Product")
 st.bar_chart(revenue_by_product, x="product", y="revenue", x_label="Products", y_label="Revenue (₹)")
 
 
-st.header("Daily Revenue Trend") #df was declared at top
+st.subheader("Daily Revenue Trend") #df was declared at top
 st.line_chart(
     df,
     x="date",
@@ -152,5 +153,5 @@ st.line_chart(
 st.divider(gap="xxsmall")
 
 
-st.header("Product Breakdown")
+st.subheader("Product Breakdown")
 st.table(revenue_by_product, border="horizontal")

@@ -83,3 +83,25 @@ def test_invalid_numerical_value_in_csv(tmp_path):
     # Act and Assert
     with pytest.raises(ValueError):
         load_transactions(csv_file)
+
+def test_infinite_unit_price(tmp_path): 
+    #Arrange
+    text = '''date,product,quantity,unit_price
+2026-12-23,Monitor,5,inf'''
+    csv_file = tmp_path/"infinite_unit_price.csv"
+
+    #Act 
+    csv_file.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="Infinte value in Unit Price"):
+        load_transactions(csv_file)
+
+def test_infinite_quantity(tmp_path): 
+    #Arrange
+    text = '''date,product,quantity,unit_price
+2026-12-23,Monitor,inf,1200'''
+    csv_file = tmp_path/"infinite_unit_price.csv"
+
+    #Act 
+    csv_file.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="Infinte value in Quantity"):
+        load_transactions(csv_file)

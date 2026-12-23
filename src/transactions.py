@@ -1,4 +1,5 @@
 import pandas as pd
+import numpy as np
 
 ISO_DATE_PATTERN = r"[0-9]{4}-[0-9]{2}-[0-9]{2}"
 
@@ -23,6 +24,12 @@ def load_transactions(filepath):
 ## we use isna() before using to_numeric as to_numeric passes NaN values as zero hence we will have wrong output
     df["quantity"] = pd.to_numeric(df["quantity"], errors = "raise")
     df["unit_price"] = pd.to_numeric(df["unit_price"], errors="raise") 
+    #Checking for infinite values 
+    if not np.isfinite(df["unit_price"]).all(): 
+        raise ValueError("Infinte value in Unit Price")
+    if not np.isfinite(df["quantity"]).all(): 
+        raise ValueError("Infinte value in Quantity")
+
     #Convert date to standard format ##NOT USING THIS,  INSTEAD using a full match on input data itself
     # df["date"] = pd.to_datetime(df["date"],format="%Y-%m-%d" ,errors="raise").dt.strftime("%Y-%m-%d")
     validate_date(df)
